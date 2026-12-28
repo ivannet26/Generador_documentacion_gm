@@ -1,4 +1,4 @@
-venv/
+﻿venv/
 __pycache__/
 *.db
 .env
@@ -11,12 +11,11 @@ build/
 
 # Entornos virtuales
 venv/
-.env
 
 # Python cache
 __pycache__/
 *.pyc
 
 # Archivos temporales o de base de datos local si no quieres subirlos
-SistemaCertificados/archivos/emitidos/*.docx
+app/archivos/emitidos/*.docx
 
