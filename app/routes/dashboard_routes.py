@@ -55,7 +55,7 @@ def register_routes(app):
             "dashboard.html", active="dashboard",
             kpi_recibido=kpi_recibido, kpi_pendiente=kpi_pendiente, kpi_observado=kpi_observado,
             kpi_revisado=kpi_revisado, kpi_emitido=kpi_emitido, kpi_anulado=kpi_anulado,
-            ultimas10=ultimas10, alert_observadas=kpi_observado, alert_plantillas=0, alert_correos_fallidos=0
+            ultimas10=ultimas10
         )
 
 

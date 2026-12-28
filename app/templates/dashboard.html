@@ -2,97 +2,106 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<div class="flex items-center justify-between">
-  <h1 class="text-3xl font-bold">Dashboard</h1>
-</div>
+<div class="max-w-6xl mx-auto flex flex-col gap-6">
 
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg">
-  <h2 class="text-xl font-semibold mb-4">Resumen</h2>
+  <h1 class="text-2xl font-medium text-gray-100">Dashboard</h1>
 
-  <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
-    <div class="bg-gray-700 p-4 rounded-xl">
-      <p class="text-gray-300 text-sm">Recibido</p>
-      <p class="text-2xl font-bold">{{ kpi_recibido }}</p>
+  <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+    {% set kpis = [
+    ('Recibido', kpi_recibido),
+    ('Pendiente', kpi_pendiente),
+    ('Observado', kpi_observado),
+    ('Revisado', kpi_revisado),
+    ('Emitido', kpi_emitido),
+    ('Anulado', kpi_anulado)
+    ] %}
+    {% for label, value in kpis %}
+    <div class="border border-gray-900 rounded-xl px-4 py-4 flex flex-col gap-1">
+      <p class="text-xs text-gray-400">{{ label }}</p>
+      <p class="text-2xl font-semibold text-gray-100">{{ value }}</p>
     </div>
-    <div class="bg-gray-700 p-4 rounded-xl">
-      <p class="text-gray-300 text-sm">Pendiente</p>
-      <p class="text-2xl font-bold">{{ kpi_pendiente }}</p>
-    </div>
-    <div class="bg-gray-700 p-4 rounded-xl">
-      <p class="text-gray-300 text-sm">Observado</p>
-      <p class="text-2xl font-bold">{{ kpi_observado }}</p>
+    {% endfor %}
+  </section>
+
+  <div class="flex flex-col gap-4">
+
+    <div class="flex items-center justify-between gap-4">
+      <div class="relative w-full max-w-xs">
+        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+          {% include 'icons/search.svg' %}
+        </span>
+        <input type="search" id="buscarOperacion" placeholder="Buscar operación" class="w-full rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-9 pr-3 text-xs text-gray-200 
+          placeholder-gray-500 focus:outline-none focus:border-gray-600">
+      </div>
+
+      <a href="{{ url_for('reportes') }}"
+        class="rounded-xl border border-white bg-gray-100 px-3 py-1.5 text-xs text-gray-800 hover:bg-white font-medium">
+        Ir a reportes
+      </a>
     </div>
 
-    <div class="bg-gray-700 p-4 rounded-xl">
-      <p class="text-gray-300 text-sm">Revisado</p>
-      <p class="text-2xl font-bold">{{ kpi_revisado }}</p>
-    </div>
-    <div class="bg-gray-700 p-4 rounded-xl">
-      <p class="text-gray-300 text-sm">Emitido</p>
-      <p class="text-2xl font-bold">{{ kpi_emitido }}</p>
-    </div>
-    <div class="bg-gray-700 p-4 rounded-xl">
-      <p class="text-gray-300 text-sm">Anulado</p>
-      <p class="text-2xl font-bold">{{ kpi_anulado }}</p>
-    </div>
+    <section class="rounded-xl border border-gray-900 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-separate border-spacing-0 rounded-xl">
+          <thead class="text-xs text-gray-400">
+            <tr>
+              <th class="bg-gray-900 px-6 py-3 font-medium">#</th>
+              <th class="bg-gray-900 px-6 py-3 font-medium">Tipo</th>
+              <th class="bg-gray-900 px-6 py-3 font-medium">DNI</th>
+              <th class="bg-gray-900 px-6 py-3 font-medium">Nombre</th>
+              <th class="bg-gray-900 px-6 py-3 font-medium">Estado</th>
+              <th class="bg-gray-900 px-6 py-3 font-medium">Usuario</th>
+              <th class="bg-gray-900 px-6 py-3 font-medium">Fecha</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% if ultimas10 %}
+            {% for item in ultimas10 %}
+            <tr class="h-12 hover:bg-gray-900/50" data-row>
+              <td class="border-t border-gray-900 px-6 py-2 text-gray-500">{{ item.id }}</td>
+              <td class="border-t border-gray-900 px-6 py-2 text-gray-400">{{ item.tipo_documento }}</td>
+              <td class="border-t border-gray-900 px-6 py-2 text-gray-200">{{ item.dni }}</td>
+              <td class="border-t border-gray-900 px-6 py-2 text-gray-200">{{ item.nombre_completo }}</td>
+              <td class="border-t border-gray-900 px-6 py-2">
+                <span class="rounded-md bg-gray-800 px-2 py-0.5 text-xs text-gray-300">{{ item.estado }}</span>
+              </td>
+              <td class="border-t border-gray-900 px-6 py-2 text-gray-400">{{ item.usuario }}</td>
+              <td class="border-t border-gray-900 px-6 py-2 text-gray-400">{{ item.fecha }}</td>
+            </tr>
+            {% endfor %}
+            <tr id="sinResultados" class="hidden">
+              <td colspan="7" class="px-6 py-10 text-center text-gray-500">Sin resultados.</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7" class="px-6 py-10 text-center text-gray-500">No hay operaciones recientes.</td>
+            </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
+
 </div>
 
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg">
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-xl font-semibold">Últimas 10 operaciones</h2>
-    <a href="/reportes" class="text-sm text-green-400 hover:underline">Ir a reportes</a>
-  </div>
+<script>
+  const searchInput = document.getElementById("buscarOperacion");
+  const rows = document.querySelectorAll("[data-row]");
+  const noResults = document.getElementById("sinResultados");
 
-  <div class="overflow-x-auto">
-    <table class="min-w-full table-auto border border-gray-700">
-      <thead>
-        <tr class="bg-gray-700 text-left">
-          <th class="px-4 py-2 border border-gray-600">#</th>
-          <th class="px-4 py-2 border border-gray-600">Tipo</th>
-          <th class="px-4 py-2 border border-gray-600">DNI</th>
-          <th class="px-4 py-2 border border-gray-600">Nombre</th>
-          <th class="px-4 py-2 border border-gray-600">Estado</th>
-          <th class="px-4 py-2 border border-gray-600">Usuario</th>
-          <th class="px-4 py-2 border border-gray-600">Fecha</th>
-        </tr>
-      </thead>
+  searchInput.addEventListener("input", () => {
+    const query = searchInput.value.toLowerCase().trim();
+    let visible = 0;
 
-      <tbody>
-        {% if ultimas10 and ultimas10|length > 0 %}
-        {% for item in ultimas10 %}
-        <tr class="hover:bg-gray-700">
-          <td class="px-4 py-2 border border-gray-600">{{ item.id }}</td>
-          <td class="px-4 py-2 border border-gray-600">
-            {{ item.tipo_documento }}
-          </td>
-          <td class="px-4 py-2 border border-gray-600">{{ item.dni }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ item.nombre_completo }}</td>
-          <td class="px-4 py-2 border border-gray-600">
-            {{ item.estado }}
-          </td>
-          <td class="px-4 py-2 border border-gray-600">{{ item.usuario }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ item.fecha }}</td>
-        </tr>
-        {% endfor %}
-        {% else %}
-        <tr>
-          <td colspan="7" class="px-4 py-4 border border-gray-600 text-center text-gray-400">
-            No hay operaciones recientes.
-          </td>
-        </tr>
-        {% endif %}
-      </tbody>
-    </table>
-  </div>
-</div>
+    rows.forEach((row) => {
+      const match = row.textContent.toLowerCase().includes(query);
+      row.classList.toggle("hidden", !match);
+      if (match) visible++;
+    });
 
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg">
-  <h2 class="text-xl font-semibold mb-3">Alertas</h2>
-  <ul class="list-disc pl-5 text-gray-300 space-y-1">
-    <li>Solicitudes observadas: {{ alert_observadas }}</li>
-    <li>Plantillas faltantes o inactivas: {{ alert_plantillas }}</li>
-    <li>Correos fallidos por reenviar: {{ alert_correos_fallidos }}</li>
-  </ul>
-</div>
+    if (noResults) noResults.classList.toggle("hidden", visible > 0);
+  });
+</script>
 {% endblock %}

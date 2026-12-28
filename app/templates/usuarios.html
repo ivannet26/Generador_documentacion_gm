@@ -1,142 +1,171 @@
 {% extends "base.html" %}
-{% block content %}
+{% block title %}Usuarios{% endblock %}
 
-<div class="flex items-center justify-between mb-6">
-  <div>
-    <h1 class="text-2xl font-bold">Usuarios</h1>
-    <p class="text-gray-400 text-sm">Gestión de accesos al sistema</p>
+{% block content %}
+<div class="max-w-6xl mx-auto flex flex-col gap-6">
+
+  <h1 class="text-2xl font-medium text-gray-100">Usuarios</h1>
+
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <form method="GET" action="{{ url_for('usuarios') }}" class="flex flex-1 flex-wrap items-center gap-2">
+      <div class="relative w-full max-w-sm">
+        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+          {% include 'icons/search.svg' %}
+        </span>
+        <input type="search" name="q" value="{{ filtros.q if filtros else '' }}" placeholder="Buscar usuario"
+          class="w-full rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-9 pr-3 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-600">
+      </div>
+
+      <div class="relative w-36">
+        <select name="rol"
+          class="w-full appearance-none rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-3 pr-8 text-xs text-gray-200 cursor-pointer focus:outline-none focus:border-gray-600">
+          <option value="">Rol</option>
+          <option value="COORDINADOR" {% if filtros and filtros.rol=='COORDINADOR' %}selected{% endif %}>COORDINADOR
+          </option>
+          <option value="ASISTENTE" {% if filtros and filtros.rol=='ASISTENTE' %}selected{% endif %}>ASISTENTE</option>
+        </select>
+        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-500">
+          {% include 'icons/chevron-down.svg' %}
+        </span>
+      </div>
+
+      <div class="relative w-32">
+        <select name="activo"
+          class="w-full appearance-none rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-3 pr-8 text-xs text-gray-200 cursor-pointer focus:outline-none focus:border-gray-600">
+          <option value="">Estado</option>
+          <option value="1" {% if filtros and filtros.activo=='1' %}selected{% endif %}>Activo</option>
+          <option value="0" {% if filtros and filtros.activo=='0' %}selected{% endif %}>Inactivo</option>
+        </select>
+        <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-500">
+          {% include 'icons/chevron-down.svg' %}
+        </span>
+      </div>
+
+      <button type="submit"
+        class="rounded-xl border border-gray-800 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-900">
+        Filtrar
+      </button>
+    </form>
+
+    {% if session.get("rol") == "COORDINADOR" %}
+    <button type="button" onclick="openModal()"
+      class="rounded-xl border border-white bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-800 hover:bg-white">
+      Crear usuario
+    </button>
+    {% endif %}
   </div>
 
-  {% if session.get("rol") == "COORDINADOR" %}
-  <button onclick="openModal('modalCrear')" class="bg-green-700 hover:bg-green-800 px-4 py-2 rounded-lg font-semibold">
-    Crear usuario
-  </button>
-  {% endif %}
-</div>
+  <section class="rounded-xl border border-gray-900 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-separate border-spacing-0 rounded-xl">
+        <thead class="text-xs text-gray-400">
+          <tr>
+            <th class="bg-gray-900 px-6 py-3 font-medium">ID</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Nombre</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Correo</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Rol</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Último acceso</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Acciones</th>
+          </tr>
+        </thead>
 
-<div class="bg-gray-800 rounded-xl p-5 shadow-lg mb-6">
-  <form method="GET" action="{{ url_for('usuarios') }}" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-    <input name="q" value="{{ filtros.q if filtros else '' }}" placeholder="Buscar por nombre o correo"
-      class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-700">
-    <select name="rol" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
-      <option value="">Rol (todos)</option>
-      <option value="COORDINADOR" {% if filtros and filtros.rol=='COORDINADOR' %}selected{% endif %}>COORDINADOR</option>
-      <option value="ASISTENTE" {% if filtros and filtros.rol=='ASISTENTE' %}selected{% endif %}>ASISTENTE</option>
-    </select>
-    <select name="activo" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
-      <option value="">Estado (todos)</option>
-      <option value="1" {% if filtros and filtros.activo=='1' %}selected{% endif %}>Activos</option>
-      <option value="0" {% if filtros and filtros.activo=='0' %}selected{% endif %}>Inactivos</option>
-    </select>
-    <button class="bg-blue-700 hover:bg-blue-800 px-4 py-2 rounded-lg font-semibold">Filtrar</button>
-  </form>
-</div>
-
-<div class="bg-gray-800 rounded-xl p-5 shadow-lg">
-  <div class="overflow-x-auto">
-    <table class="min-w-full table-auto border border-gray-700">
-      <thead>
-        <tr class="bg-gray-700 text-left">
-          <th class="px-4 py-2 border border-gray-600">ID</th>
-          <th class="px-4 py-2 border border-gray-600">Nombre</th>
-          <th class="px-4 py-2 border border-gray-600">Correo</th>
-          <th class="px-4 py-2 border border-gray-600">Rol</th>
-          <th class="px-4 py-2 border border-gray-600">Estado</th>
-          <th class="px-4 py-2 border border-gray-600">Último acceso</th>
-          <th class="px-4 py-2 border border-gray-600">Acciones</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {% if usuarios and usuarios|length > 0 %}
+        <tbody>
+          {% if usuarios %}
           {% for u in usuarios %}
-          <tr class="hover:bg-gray-700">
-            <td class="px-4 py-2 border border-gray-600">{{ u.id }}</td>
-            <td class="px-4 py-2 border border-gray-600">{{ u.nombre_completo }}</td>
-            <td class="px-4 py-2 border border-gray-600">{{ u.correo }}</td>
-            <td class="px-4 py-2 border border-gray-600">
-              <span class="px-2 py-1 rounded text-xs bg-gray-600">{{ u.rol }}</span>
+          <tr class="h-12 hover:bg-gray-900/50">
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-500">{{ u.id }}</td>
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-200">{{ u.nombre_completo }}</td>
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-400">{{ u.correo }}</td>
+            <td class="border-t border-gray-900 px-6 py-2">
+              <span class="rounded-md bg-gray-900 px-2 py-0.5 text-xs text-gray-300">{{ u.rol }}</span>
             </td>
-            <td class="px-4 py-2 border border-gray-600">
-              {% if u.activo == 1 %}
-                <span class="px-2 py-1 rounded text-xs bg-green-700">ACTIVO</span>
-              {% else %}
-                <span class="px-2 py-1 rounded text-xs bg-red-700">INACTIVO</span>
-              {% endif %}
-            </td>
-            <td class="px-4 py-2 border border-gray-600">{{ u.ultimo_acceso or '-' }}</td>
-
-            <td class="px-4 py-2 border border-gray-600 space-x-2">
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-400">{{ u.ultimo_acceso or '-' }}</td>
+            <td class="border-t border-gray-900 px-6 py-2">
               {% if session.get("rol") == "COORDINADOR" %}
-                <form method="POST" action="{{ url_for('usuarios_toggle', uid=u.id) }}" class="inline">
-                  <button class="px-3 py-1 rounded text-sm bg-blue-700 hover:bg-blue-800">
-                    {% if u.activo == 1 %}Inactivar{% else %}Activar{% endif %}
+              <div class="flex items-center gap-1">
+                {% if u.id != session.get("user_id") %}
+                <form method="POST" action="{{ url_for('usuarios_toggle', uid=u.id) }}">
+                  <button type="submit" title="{% if u.activo == 1 %}Inactivar{% else %}Activar{% endif %}"
+                    class="rounded-md p-1.5 text-gray-400 hover:bg-gray-800">
+                    {% include 'icons/power.svg' %}
                   </button>
                 </form>
 
-                <form method="POST" action="{{ url_for('usuarios_cambiar_rol', user_id=u.id) }}" class="inline">
-                  <select name="rol" class="px-2 py-1 bg-gray-700 border border-gray-600 rounded text-sm">
-                    <option value="ASISTENTE" {% if u.rol=='ASISTENTE' %}selected{% endif %}>ASISTENTE</option>
-                    <option value="COORDINADOR" {% if u.rol=='COORDINADOR' %}selected{% endif %}>COORDINADOR</option>
-                  </select>
-                  <button class="px-3 py-1 rounded text-sm bg-green-700 hover:bg-green-800">Guardar</button>
+                <form method="POST" action="{{ url_for('usuarios_eliminar', user_id=u.id) }}"
+                  onsubmit="return confirm('¿Eliminar este usuario? Esta acción no se puede deshacer.')">
+                  <button type="submit" title="Eliminar" class="rounded-md p-1.5 text-gray-400 hover:bg-gray-800">
+                    {% include 'icons/trash.svg' %}
+                  </button>
                 </form>
-
-                {% if u.id != session.get("user_id") %}
-                <form method="POST" action="{{ url_for('usuarios_eliminar', user_id=u.id) }}" class="inline"
-                      onsubmit="return confirm('¿Eliminar este usuario? Esta acción no se puede deshacer.')">
-                  <button class="px-3 py-1 rounded text-sm bg-red-700 hover:bg-red-800">Eliminar</button>
-                </form>
+                {% else %}
+                <span class="text-gray-600">-</span>
                 {% endif %}
+              </div>
               {% else %}
-                <span class="text-gray-400 text-sm">Sin permisos</span>
+              <span class="text-gray-500">Sin permisos</span>
               {% endif %}
             </td>
           </tr>
           {% endfor %}
-        {% else %}
+          {% else %}
           <tr>
-            <td colspan="7" class="px-4 py-4 border border-gray-600 text-center text-gray-400">
-              No hay usuarios para mostrar.
-            </td>
+            <td colspan="6" class="px-6 py-10 text-center text-gray-500">No hay usuarios para mostrar.</td>
           </tr>
-        {% endif %}
-      </tbody>
-    </table>
-  </div>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
 </div>
 
 {% if session.get("rol") == "COORDINADOR" %}
-<div id="modalCrear" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50">
-  <div class="bg-gray-800 w-full max-w-lg rounded-2xl p-6 shadow-xl">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-xl font-bold">Crear usuario</h2>
-      <button onclick="closeModal('modalCrear')" class="text-gray-300 hover:text-white">✕</button>
-    </div>
+<div id="modalCrear" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+  <div class="w-full max-w-sm rounded-2xl bg-gray-900 px-6 py-5 flex flex-col gap-5">
+    <h2 class="text-base font-medium text-gray-200">Crear usuario</h2>
 
-    <form method="POST" action="{{ url_for('usuarios_crear') }}" class="space-y-4">
-      <div>
-        <label class="block text-sm text-gray-300 mb-1">Nombre completo</label>
-        <input name="nombre" required class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
+    <form method="POST" action="{{ url_for('usuarios_crear') }}" class="flex flex-col gap-4 text-sm">
+      <div class="flex flex-col gap-1">
+        <label for="nombre" class="text-xs text-gray-400 ml-1">Nombre completo</label>
+        <input id="nombre" name="nombre" required
+          class="w-full px-3 py-1.5 bg-gray-900 border border-gray-800 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
       </div>
-      <div>
-        <label class="block text-sm text-gray-300 mb-1">Correo</label>
-        <input name="correo" type="email" required class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
+
+      <div class="flex flex-col gap-1">
+        <label for="correo" class="text-xs text-gray-400 ml-1">Correo</label>
+        <input id="correo" name="correo" type="email" required
+          class="w-full px-3 py-1.5 bg-gray-900 border border-gray-800 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
       </div>
-      <div>
-        <label class="block text-sm text-gray-300 mb-1">Contraseña temporal</label>
-        <input name="contrasena" type="password" required class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
+
+      <div class="flex flex-col gap-1">
+        <label for="contrasena" class="text-xs text-gray-400 ml-1">Contraseña</label>
+        <input id="contrasena" name="contrasena" type="password" required
+          class="w-full px-3 py-1.5 bg-gray-900 border border-gray-800 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
       </div>
-      <div>
-        <label class="block text-sm text-gray-300 mb-1">Rol</label>
-        <select name="rol" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
-          <option value="ASISTENTE">ASISTENTE</option>
-          <option value="COORDINADOR">COORDINADOR</option>
-        </select>
+
+      <div class="flex flex-col gap-1">
+        <label for="rol" class="text-xs text-gray-400 ml-1">Rol</label>
+        <div class="relative">
+          <select id="rol" name="rol" required
+            class="w-full appearance-none px-3 py-1.5 pr-9 bg-gray-900 border border-gray-800 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600 cursor-pointer">
+            <option value="ASISTENTE">ASISTENTE</option>
+            <option value="COORDINADOR">COORDINADOR</option>
+          </select>
+          <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">
+            {% include 'icons/chevron-down.svg' %}
+          </span>
+        </div>
       </div>
-      <div class="flex gap-3 justify-end">
-        <button type="button" onclick="closeModal('modalCrear')" class="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600">Cancelar</button>
-        <button class="px-4 py-2 rounded-lg bg-green-700 hover:bg-green-800 font-semibold">Crear</button>
+
+      <div class="flex justify-end gap-2 mt-1">
+        <button type="button" onclick="closeModal()"
+          class="rounded-xl border border-gray-800 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800">
+          Cancelar
+        </button>
+        <button type="submit"
+          class="rounded-xl border border-white bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-900 hover:bg-white">
+          Crear
+        </button>
       </div>
     </form>
   </div>
@@ -144,8 +173,16 @@
 {% endif %}
 
 <script>
-function openModal(id){ document.getElementById(id).classList.remove("hidden"); document.getElementById(id).classList.add("flex"); }
-function closeModal(id){ document.getElementById(id).classList.add("hidden"); document.getElementById(id).classList.remove("flex"); }
-</script>
+  function openModal() {
+    const modal = document.getElementById("modalCrear");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
 
+  function closeModal() {
+    const modal = document.getElementById("modalCrear");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+</script>
 {% endblock %}

@@ -2,14 +2,13 @@
 
 from functools import wraps
 
-from flask import session, flash, redirect, url_for
+from flask import session, redirect, url_for
 
 
 def login_required(view_func):
     @wraps(view_func)
     def wrapper(*args, **kwargs):
         if not session.get("user_id"):
-            flash("Inicia sesión para continuar", "info")
             return redirect(url_for("login"))
         return view_func(*args, **kwargs)
 

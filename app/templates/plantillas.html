@@ -2,109 +2,186 @@
 {% block title %}Plantillas{% endblock %}
 
 {% block content %}
-<div class="flex items-center justify-between">
-  <h1 class="text-3xl font-bold">Plantillas</h1>
-</div>
+<div class="max-w-6xl mx-auto flex flex-col gap-6">
 
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg mt-6">
-  <h2 class="text-xl font-semibold mb-4">Subir plantilla</h2>
+  <h1 class="text-2xl font-medium text-gray-100">Plantillas</h1>
 
-  <form method="POST" action="{{ url_for('plantillas_subir') }}" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-    <div>
-      <label class="block text-sm text-gray-300 mb-1">Tipo</label>
-      <select name="tipo_documento" class="w-full bg-gray-700 border border-gray-600 rounded-lg p-2" required>
-        <option value="CERT_TRAB">CERT_TRAB</option>
-        <option value="CERT_PRAC_PROF">CERT_PRAC_PROF</option>
-        <option value="CERT_PRAC_PRE">CERT_PRAC_PRE</option>
-        <option value="CART_ACEPT">CART_ACEPT</option>
-        <option value="CART_RECOM">CART_RECOM</option>
-        <option value="CERT_RECON">CERT_RECON</option>
-      </select>
+  <div class="flex items-center justify-between gap-4">
+    <div class="relative w-full max-w-xs">
+      <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+        {% include 'icons/search.svg' %}
+      </span>
+      <input type="search" id="buscarPlantilla" placeholder="Buscar plantilla"
+        class="w-full rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-9 pr-3 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-600">
     </div>
 
-    <div>
-      <label class="block text-sm text-gray-300 mb-1">Archivo docx</label>
-      <input type="file" name="archivo" accept=".docx"
-        class="w-full bg-gray-700 border border-gray-600 rounded-lg p-2" required>
-    </div>
-
-    <div class="md:col-span-2 mt-2">
-      <button type="submit"
-        class="bg-gray-700 hover:bg-gray-600 transition-colors px-4 py-2 rounded-lg font-semibold">
-        Subir plantilla
-      </button>
-      <a href="https://drive.google.com/drive/folders/1AD0wuvn5sYZU0uOAGe6cVQ9QMHibwofm?usp=sharing" 
-         target="_blank"
-         class="inline-block bg-green-700 hover:bg-green-800 transition-colors px-4 py-2 rounded-lg font-semibold text-center ml-2">
+    <div class="flex items-center gap-2">
+      <a href="https://drive.google.com/drive/folders/1AD0wuvn5sYZU0uOAGe6cVQ9QMHibwofm?usp=sharing" target="_blank"
+        class="rounded-xl border border-gray-800 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-900">
         Descargar plantilla
       </a>
+      <button type="button" onclick="openModal()"
+        class="rounded-xl border border-white bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-800 hover:bg-white">
+        Subir plantilla
+      </button>
     </div>
-  </form>
-</div>
-
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg mt-6">
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-xl font-semibold">Listado</h2>
-    <div class="text-sm text-gray-400">Total {{ total_plantillas }}</div>
   </div>
 
-  <div class="overflow-x-auto">
-    <table class="min-w-full table-auto border border-gray-700">
-      <thead>
-        <tr class="bg-gray-700 text-left">
-          <th class="px-4 py-2 border border-gray-600">Tipo</th>
-          <th class="px-4 py-2 border border-gray-600">Archivo</th>
-          <th class="px-4 py-2 border border-gray-600">Activo</th>
-          <th class="px-4 py-2 border border-gray-600">Actualización</th>
-          <th class="px-4 py-2 border border-gray-600">Acciones</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {% if plantillas and plantillas|length > 0 %}
-          {% for p in plantillas %}
-            <tr class="hover:bg-gray-700">
-              <td class="px-4 py-2 border border-gray-600">{{ p.tipo_documento }}</td>
-              <td class="px-4 py-2 border border-gray-600">{{ p.archivo_nombre }}</td>
-
-              <td class="px-4 py-2 border border-gray-600">
-                {% if p.activo == 1 %}
-                  <span class="px-2 py-1 rounded text-xs bg-green-700">SI</span>
-                {% else %}
-                  <span class="px-2 py-1 rounded text-xs bg-red-700">NO</span>
-                {% endif %}
-              </td>
-
-              <td class="px-4 py-2 border border-gray-600">{{ p.actualizado_en }}</td>
-
-              <td class="px-4 py-2 border border-gray-600">
-                <form method="POST" action="{{ url_for('plantillas_toggle', pid=p.id) }}" class="inline">
-                  <button type="submit" class="bg-blue-700 hover:bg-blue-800 px-3 py-1 rounded text-sm">
-                    {% if p.activo == 1 %}Desactivar{% else %}Activar{% endif %}
-                  </button>
-                </form>
-
-                <form method="POST" action="{{ url_for('plantillas_eliminar', pid=p.id) }}" class="inline ml-2" onsubmit="return confirm('¿Estás seguro de que deseas borrar esta plantilla de forma permanente?');">
-                  <button type="submit" class="bg-red-700 hover:bg-red-800 px-3 py-1 rounded text-sm">
-                    Borrar
-                  </button>
-                </form>
-              </td>
-            </tr>
-          {% endfor %}
-        {% else %}
+  <section class="rounded-xl border border-gray-900 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-separate border-spacing-0 rounded-xl">
+        <thead class="text-xs text-gray-400">
           <tr>
-            <td colspan="5" class="px-4 py-4 border border-gray-600 text-center text-gray-400">
-              Sin plantillas registradas
+            <th class="bg-gray-900 px-6 py-3 font-medium">Tipo</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Archivo</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Activo</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Actualización</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% if plantillas %}
+          {% for p in plantillas %}
+          <tr class="h-12 hover:bg-gray-900/50" data-row>
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-200">{{ p.tipo_documento }}</td>
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-400">{{ p.archivo_nombre }}</td>
+            <td class="border-t border-gray-900 px-6 py-2">
+              {% if p.activo == 1 %}
+              <span class="rounded-md bg-gray-800 px-2 py-0.5 text-xs text-gray-300">Activo</span>
+              {% else %}
+              <span class="rounded-md bg-gray-900 px-2 py-0.5 text-xs text-gray-500">Inactivo</span>
+              {% endif %}
+            </td>
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-400">{{ p.actualizado_en }}</td>
+            <td class="border-t border-gray-900 px-6 py-2">
+              <div class="flex items-center gap-1">
+                <form method="POST" action="{{ url_for('plantillas_toggle', pid=p.id) }}">
+                  <button type="submit" title="{% if p.activo == 1 %}Desactivar{% else %}Activar{% endif %}"
+                    class="rounded-md p-1.5 text-gray-400 hover:bg-gray-800">
+                    {% include 'icons/power.svg' %}
+                  </button>
+                </form>
+
+                <form method="POST" action="{{ url_for('plantillas_eliminar', pid=p.id) }}"
+                  onsubmit="return confirm('¿Estás seguro de que deseas borrar esta plantilla de forma permanente?');">
+                  <button type="submit" title="Borrar" class="rounded-md p-1.5 text-gray-400 hover:bg-gray-800">
+                    {% include 'icons/trash.svg' %}
+                  </button>
+                </form>
+              </div>
             </td>
           </tr>
-        {% endif %}
-      </tbody>
-    </table>
-  </div>
+          {% endfor %}
+          <tr id="sinResultados" class="hidden">
+            <td colspan="5" class="px-6 py-10 text-center text-gray-500">Sin resultados.</td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="px-6 py-10 text-center text-gray-500">Sin plantillas registradas.</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-  <div class="mt-4 text-sm text-gray-400">
-    Recomendación al subir una plantilla verifica que contenga marcadores como {{ "{{NOMBRE_COMPLETO}}" }} {{ "{{DNI}}" }} {{ "{{CARRERA}}" }} {{ "{{UNIVERSIDAD}}" }} {{ "{{CODIGO}}" }} {{ "{{FECHA_INICIO}}" }} {{ "{{FECHA_FIN}}" }} {{ "{{FECHA_EMISION}}" }}
+</div>
+
+<div id="modalSubir" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4">
+  <div class="w-full max-w-sm rounded-2xl bg-gray-900 px-6 py-5 flex flex-col gap-5">
+    <h2 class="text-base font-medium text-gray-200">Subir plantilla</h2>
+
+    <form method="POST" action="{{ url_for('plantillas_subir') }}" enctype="multipart/form-data"
+      class="flex flex-col gap-4 text-sm">
+      <div class="flex flex-col gap-1">
+        <label for="tipo_documento" class="text-xs text-gray-400 ml-1">Tipo</label>
+        <div class="relative">
+          <select id="tipo_documento" name="tipo_documento" required class="w-full appearance-none px-3 py-1.5 pr-9 bg-gray-900 border border-gray-800 rounded-lg text-sm text-gray-200 
+            focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600 cursor-pointer">
+            <option value="CERT_TRAB">CERT_TRAB</option>
+            <option value="CERT_PRAC_PROF">CERT_PRAC_PROF</option>
+            <option value="CERT_PRAC_PRE">CERT_PRAC_PRE</option>
+            <option value="CART_ACEPT">CART_ACEPT</option>
+            <option value="CART_RECOM">CART_RECOM</option>
+            <option value="CERT_RECON">CERT_RECON</option>
+          </select>
+          <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500">
+            {% include 'icons/chevron-down.svg' %}
+          </span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="archivo" class="flex items-center gap-1.5 text-xs text-gray-400">
+          <span class="ml-1">
+            Archivo .docx
+          </span>
+          <span class="text-gray-500"
+            title="Verifica que contenga marcadores como {{ '{{NOMBRE_COMPLETO}}' }} {{ '{{DNI}}' }} {{ '{{CARRERA}}' }} {{ '{{UNIVERSIDAD}}' }} {{ '{{CODIGO}}' }} {{ '{{FECHA_INICIO}}' }} {{ '{{FECHA_FIN}}' }} {{ '{{FECHA_EMISION}}' }}">
+            {% include 'icons/info.svg' %}
+          </span>
+        </label>
+        <label for="archivo"
+          class="flex items-center justify-between gap-3 rounded-lg border border-gray-800 bg-gray-900 pl-3 pr-2 py-1.5 cursor-pointer">
+          <span id="archivoNombre" class="truncate text-xs text-gray-500">Seleccionar archivo .docx</span>
+          <span class="rounded-md bg-gray-800 px-2.5 py-1 text-xs text-gray-300">Examinar</span>
+          <input type="file" id="archivo" name="archivo" accept=".docx" required class="sr-only">
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 mt-1">
+        <button type="button" onclick="closeModal()"
+          class="rounded-xl border border-gray-800 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-800">
+          Cancelar
+        </button>
+        <button type="submit"
+          class="rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-900 hover:bg-white">
+          Subir plantilla
+        </button>
+      </div>
+    </form>
   </div>
 </div>
+
+<script>
+  const searchInput = document.getElementById("buscarPlantilla");
+  const rows = document.querySelectorAll("[data-row]");
+  const noResults = document.getElementById("sinResultados");
+
+  searchInput.addEventListener("input", () => {
+    const query = searchInput.value.toLowerCase().trim();
+    let visible = 0;
+
+    rows.forEach((row) => {
+      const match = row.textContent.toLowerCase().includes(query);
+      row.classList.toggle("hidden", !match);
+      if (match) visible++;
+    });
+
+    if (noResults) noResults.classList.toggle("hidden", visible > 0);
+  });
+
+  const archivoInput = document.getElementById("archivo");
+  const archivoNombre = document.getElementById("archivoNombre");
+
+  archivoInput.addEventListener("change", () => {
+    const file = archivoInput.files[0];
+    archivoNombre.textContent = file ? file.name : "Seleccionar archivo .docx";
+    archivoNombre.classList.toggle("text-gray-200", !!file);
+    archivoNombre.classList.toggle("text-gray-500", !file);
+  });
+
+  function openModal() {
+    const modal = document.getElementById("modalSubir");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+
+  function closeModal() {
+    const modal = document.getElementById("modalSubir");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+</script>
 {% endblock %}

@@ -1,69 +1,67 @@
 {% extends "base.html" %}
+{% block title %}Configuración{% endblock %}
+
 {% block content %}
+<div class="max-w-5xl mx-auto flex flex-col gap-6">
 
-<div class="max-w-3xl mx-auto flex flex-col gap-8">
-
-  <div class="flex flex-col gap-1">
-    <h1 class="text-xl font-medium tracking-tight text-gray-100">
-      <span>Configuración</span>
-    </h1>
-    <p class="text-sm text-gray-400">Ajustes generales del sistema y credenciales de acceso</p>
-  </div>
+  <h1 class="text-2xl font-medium text-gray-100">Configuración</h1>
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-    <section class="bg-gray-900 border border-gray-800 rounded-xl px-6 py-5 flex flex-col gap-5">
+    <section class="rounded-xl border border-gray-900 px-6 py-5 flex flex-col gap-5">
       <h2 class="text-base font-medium text-gray-200">Perfil de usuario</h2>
 
       <div class="flex flex-col gap-4 text-sm">
-        <div class="flex flex-col gap-0.5">
-          <label class="text-xs text-gray-400">Nombre</label>
-          <p class="text-gray-200 font-medium">{{ usuario.nombre_completo if usuario else session.get('nombre') }}</p>
+        <div class="flex flex-col gap-1">
+          <p class="text-xs text-gray-400">Nombre</p>
+          <p class="font-medium text-gray-200">{{ usuario.nombre_completo if usuario else session.get('nombre') }}</p>
         </div>
 
-        <div class="flex flex-col gap-0.5">
-          <label class="text-xs text-gray-400">Correo electrónico</label>
-          <p class="text-gray-200 font-medium">{{ usuario.correo if usuario else '-' }}</p>
+        <div class="flex flex-col gap-1">
+          <p class="text-xs text-gray-400">Correo electrónico</p>
+          <p class="font-medium text-gray-200">{{ usuario.correo if usuario else '-' }}</p>
         </div>
 
-        <div class="flex flex-col gap-0.5">
-          <label class="text-xs text-gray-400">Rol asignado</label>
-          <p class="text-gray-200 font-medium">{{ session.get('rol') }}</p>
+        <div class="flex flex-col gap-1">
+          <p class="text-xs text-gray-400">Rol asignado</p>
+          <span class="w-fit rounded-md bg-gray-800 px-2 py-0.5 text-xs text-gray-300">{{ session.get('rol') }}</span>
         </div>
 
-        <div class="flex flex-col gap-0.5">
-          <label class="text-xs text-gray-400">Última sesión</label>
-          <p class="text-gray-200 font-medium">{{ usuario.ultimo_acceso if usuario and usuario.ultimo_acceso else '-' }}
+        <div class="flex flex-col gap-1">
+          <p class="text-xs text-gray-400">Última sesión</p>
+          <p class="font-medium text-gray-200">{{ usuario.ultimo_acceso if usuario and usuario.ultimo_acceso else '-' }}
           </p>
         </div>
       </div>
     </section>
 
-    <section class="bg-gray-900 border border-gray-800 rounded-xl px-6 py-5 flex flex-col gap-5">
+    <section class="rounded-xl border border-gray-900 px-6 py-5 flex flex-col gap-5">
       <h2 class="text-base font-medium text-gray-200">Seguridad</h2>
 
       <form method="POST" action="{{ url_for('configuracion_cambiar_password') }}" class="flex flex-col gap-4 text-sm">
         <div class="flex flex-col gap-1">
-          <label class="text-xs text-gray-400">Contraseña actual</label>
-          <input type="password" name="password_actual" required
-            class="w-full px-3.5 py-2 bg-gray-950 border border-gray-800 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
+          <label for="password_actual" class="text-xs text-gray-400">Contraseña actual</label>
+          <input id="password_actual" type="password" name="password_actual" autocomplete="current-password" required
+            class="w-full rounded-lg border border-gray-800 bg-gray-900 px-3.5 py-2 text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
         </div>
 
         <div class="flex flex-col gap-1">
-          <label class="text-xs text-gray-400">Nueva contraseña</label>
-          <input type="password" name="password_nueva" required
-            class="w-full px-3.5 py-2 bg-gray-950 border border-gray-800 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
+          <label for="password_nueva" class="text-xs text-gray-400">Nueva contraseña</label>
+          <input id="password_nueva" type="password" name="password_nueva" autocomplete="new-password" minlength="6"
+            required
+            class="w-full rounded-lg border border-gray-800 bg-gray-900 px-3.5 py-2 text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
         </div>
 
         <div class="flex flex-col gap-1">
-          <label class="text-xs text-gray-400">Confirmar contraseña</label>
-          <input type="password" name="password_confirmar" required
-            class="w-full px-3.5 py-2 bg-gray-950 border border-gray-800 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
+          <label for="password_confirmar" class="text-xs text-gray-400">Confirmar contraseña</label>
+          <input id="password_confirmar" type="password" name="password_confirmar" autocomplete="new-password"
+            minlength="6" required
+            class="w-full rounded-lg border border-gray-800 bg-gray-900 px-3.5 py-2 text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
         </div>
 
         <div class="pt-1">
-          <button
-            class="w-full px-4 py-2 bg-gray-800 hover:bg-gray-700 text-gray-200 rounded-lg font-medium border border-gray-700 text-sm">
+          <button type="submit"
+            class="w-full rounded-xl border border-white bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-900 hover:bg-white">
             Actualizar contraseña
           </button>
         </div>
@@ -72,8 +70,8 @@
 
   </div>
 
-  <section class="bg-gray-900 border border-gray-800 rounded-xl px-6 py-5 flex flex-col gap-6">
-    <div class="flex flex-col gap-0.5">
+  <section class="rounded-xl border border-gray-900 px-6 py-5 flex flex-col gap-5">
+    <div class="flex flex-col gap-1">
       <h2 class="text-base font-medium text-gray-200">Parámetros del sistema</h2>
       <p class="text-xs text-gray-400">Configuraciones automáticas para la generación de constancias</p>
     </div>
@@ -81,30 +79,30 @@
     <form method="POST" action="{{ url_for('configuracion_guardar') }}" class="flex flex-col gap-5 text-sm">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="flex flex-col gap-1">
-          <label class="text-xs text-gray-400">Ruta de almacenamiento local</label>
-          <input name="ruta_salida" value="{{ config.ruta_salida if config else '' }}"
-            class="w-full px-3.5 py-2 bg-gray-950 border border-gray-800 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600"
-            placeholder="archivos/emitidos/">
+          <label for="ruta_salida" class="text-xs text-gray-400">Ruta de almacenamiento local</label>
+          <input id="ruta_salida" name="ruta_salida" value="{{ config.ruta_salida if config else '' }}"
+            placeholder="archivos/emitidos/"
+            class="w-full rounded-lg border border-gray-800 bg-gray-900 px-3.5 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
         </div>
 
         <div class="flex flex-col gap-1">
-          <label class="text-xs text-gray-400">Correo remitente de notificación</label>
-          <input type="email" name="correo_emisor" value="{{ config.correo_emisor if config else '' }}"
-            class="w-full px-3.5 py-2 bg-gray-950 border border-gray-800 rounded-lg text-sm text-gray-200 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600"
-            placeholder="sistema@empresa.com">
+          <label for="correo_emisor" class="text-xs text-gray-400">Correo remitente de notificación</label>
+          <input id="correo_emisor" type="email" name="correo_emisor"
+            value="{{ config.correo_emisor if config else '' }}" placeholder="sistema@empresa.com"
+            class="w-full rounded-lg border border-gray-800 bg-gray-900 px-3.5 py-2 text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-600 focus:ring-1 focus:ring-gray-600">
         </div>
       </div>
 
-      <label
-        class="flex items-center gap-3.5 px-4 py-3 bg-gray-950 border border-gray-800 rounded-lg cursor-pointer text-sm text-gray-300">
-        <input type="checkbox" name="envio_correo" value="1"
-          class="h-4 w-4 rounded border-gray-700 bg-gray-900 accent-gray-500" {% if config and config.envio_correo
-          %}checked{% endif %}>
+      <label for="envio_correo"
+        class="flex items-center gap-3.5 rounded-lg border border-gray-800 bg-gray-900 px-4 py-3 cursor-pointer text-sm text-gray-300">
+        <input id="envio_correo" type="checkbox" name="envio_correo" value="1" class="h-4 w-4 accent-gray-500" {% if
+          config and config.envio_correo %}checked{% endif %}>
         Enviar automáticamente constancias en formato PDF por correo
       </label>
 
       <div class="flex justify-start pt-1">
-        <button class="px-5 py-2 bg-gray-100 hover:bg-white text-gray-900 rounded-lg text-sm font-medium">
+        <button type="submit"
+          class="rounded-xl border border-white bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-900 hover:bg-white">
           Guardar cambios
         </button>
       </div>
@@ -112,5 +110,4 @@
   </section>
 
 </div>
-
 {% endblock %}
