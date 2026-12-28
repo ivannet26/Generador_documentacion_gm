@@ -1,21 +1,19 @@
-﻿venv/
-__pycache__/
-*.db
+﻿# Entornos virtuales
+venv/
+.venv/
 .env
-archivos/emitidos/*
 
-# Ejecutables y carpetas de PyInstaller
+# Python
+__pycache__/
+*.pyc
+*.db
+
+# PyInstaller
 dist/
 build/
 *.spec
 
-# Entornos virtuales
-venv/
-
-# Python cache
-__pycache__/
-*.pyc
-
-# Archivos temporales o de base de datos local si no quieres subirlos
-app/archivos/emitidos/*.docx
+# Archivos generados localmente
+app/archivos/emitidos/*
+node_modules/
 

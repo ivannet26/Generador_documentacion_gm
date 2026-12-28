@@ -54,5 +54,6 @@ with app.app_context():
     ensure_reportes_schema()
 
 if __name__ == "__main__":
-    Timer(1.5, open_browser).start()
-    app.run(port=5000, debug=False)
+    if os.environ.get("WERKZEUG_RUN_MAIN") != "true":
+        Timer(1.5, open_browser).start()
+    app.run(host="127.0.0.1", port=5000, debug=True)

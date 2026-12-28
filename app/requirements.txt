@@ -1,6 +1,0 @@
-Flask
-PyMySQL
-pandas
-python-docx
-python-dotenv
-gunicorn

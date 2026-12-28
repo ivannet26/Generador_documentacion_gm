@@ -1,7 +1,6 @@
-openai
+Flask
+PyMySQL
 pandas
-fpdf
+python-docx
 python-dotenv
-streamlit
-flask
 gunicorn
