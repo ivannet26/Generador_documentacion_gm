@@ -2,128 +2,157 @@
 {% block title %}Solicitudes{% endblock %}
 
 {% block content %}
-<div class="flex items-center justify-between">
-  <h1 class="text-3xl font-bold">Solicitudes</h1>
+<div class="max-w-6xl mx-auto flex flex-col gap-6">
 
-  <form method="POST" action="{{ url_for('solicitudes_sincronizar') }}">
-    <button type="submit" class="bg-green-700 hover:bg-green-800 transition-colors px-4 py-2 rounded-lg font-semibold">
-      Sincronizar desde Google Sheets
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <h1 class="text-2xl font-medium text-gray-100">Solicitudes</h1>
+
+    <form method="POST" action="{{ url_for('solicitudes_sincronizar') }}">
+      <button type="submit"
+        class="inline-flex items-center gap-1.5 rounded-xl border border-white bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-800 hover:bg-white">
+        {% include 'icons/refresh.svg' %}
+        Sincronizar Datos
+      </button>
+    </form>
+  </div>
+
+  <form method="GET" action="{{ url_for('solicitudes') }}" class="flex flex-wrap items-center gap-2">
+    <div class="relative w-64">
+      <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+        {% include 'icons/search.svg' %}
+      </span>
+      <input type="search" name="query" value="{{ filtros.query if filtros else '' }}"
+        placeholder="Buscar por nombre o DNI"
+        class="w-full rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-9 pr-3 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-600">
+    </div>
+
+    <div class="relative w-56">
+      <select name="tipo"
+        class="w-full appearance-none rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-3 pr-8 text-xs text-gray-200 cursor-pointer focus:outline-none focus:border-gray-600">
+        <option value="">Tipo</option>
+        {% for value, label in [
+        ('CERT_PRAC_PRE', 'Prácticas Pre-Profesionales'),
+        ('CERT_PRAC_PROF', 'Prácticas Profesionales'),
+        ('CERT_TRAB', 'Certificado de Trabajo'),
+        ('CART_ACEPT', 'Carta de Aceptación'),
+        ('CART_RECOM', 'Carta de Recomendación'),
+        ('CERT_RECON', 'Certificado de Reconocimiento'),
+        ('CONST', 'Constancia'),
+        ('CERT', 'Certificado')
+        ] %}
+        <option value="{{ value }}" {% if filtros and filtros.tipo==value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-500">
+        {% include 'icons/chevron-down.svg' %}
+      </span>
+    </div>
+
+    <div class="relative w-36">
+      <select name="estado"
+        class="w-full appearance-none rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-3 pr-8 text-xs text-gray-200 cursor-pointer focus:outline-none focus:border-gray-600">
+        <option value="">Estado</option>
+        {% for value, label in [
+        ('RECIBIDO', 'Recibido'),
+        ('PENDIENTE', 'Pendiente'),
+        ('OBSERVADO', 'Observado'),
+        ('REVISADO', 'Revisado'),
+        ('EMITIDO', 'Emitido'),
+        ('ANULADO', 'Anulado'),
+        ('IGNORADO', 'Ignorado')
+        ] %}
+        <option value="{{ value }}" {% if filtros and filtros.estado==value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-500">
+        {% include 'icons/chevron-down.svg' %}
+      </span>
+    </div>
+
+    <label
+      class="flex items-center gap-2 rounded-xl border border-gray-800 bg-gray-900 px-3 py-1.5 text-xs text-gray-400 focus-within:border-gray-600">
+      <span>Desde</span>
+      <input type="date" name="desde" value="{{ filtros.desde if filtros else '' }}"
+        class="bg-transparent text-xs text-gray-200 [color-scheme:dark] focus:outline-none">
+    </label>
+
+    <label
+      class="flex items-center gap-2 rounded-xl border border-gray-800 bg-gray-900 px-3 py-1.5 text-xs text-gray-400 focus-within:border-gray-600">
+      <span>Hasta</span>
+      <input type="date" name="hasta" value="{{ filtros.hasta if filtros else '' }}"
+        class="bg-transparent text-xs text-gray-200 [color-scheme:dark] focus:outline-none">
+    </label>
+
+    <button type="submit" class="rounded-xl border border-gray-800 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-900">
+      Filtrar
     </button>
   </form>
-</div>
 
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg">
-  <form method="GET" action="{{ url_for('solicitudes') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4">
-    <div>
-      <label class="block text-sm text-gray-300 mb-1">Estado</label>
-      <select name="estado" class="w-full bg-gray-700 border border-gray-600 rounded-lg p-2">
-        <option value="">Todos</option>
-        {% for e in estados %}
-        <option value="{{ e }}" {% if filtros.estado==e %}selected{% endif %}>{{ e }}</option>
-        {% endfor %}
-      </select>
+  <section class="rounded-xl border border-gray-900 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-separate border-spacing-0 rounded-xl whitespace-nowrap">
+        <thead class="text-xs text-gray-400">
+          <tr>
+            <th class="bg-gray-900 px-3.5 py-3 font-medium">Ficha</th>
+            <th class="bg-gray-900 px-3.5 py-3 font-medium">Tipo</th>
+            <th class="bg-gray-900 px-3.5 py-3 font-medium">DNI</th>
+            <th class="bg-gray-900 px-3.5 py-3 font-medium">Nombre</th>
+            <th class="bg-gray-900 px-3.5 py-3 font-medium">Carrera</th>
+            <th class="bg-gray-900 px-3.5 py-3 font-medium">Estado</th>
+            <th class="bg-gray-900 px-3.5 py-3 font-medium">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% if solicitudes %}
+          {% for s in solicitudes %}
+          <tr class="h-12 hover:bg-gray-900/50">
+            <td class="border-t border-gray-900 px-3.5 py-2 text-gray-400">{{ s.marca_temporal }}</td>
+            <td class="border-t border-gray-900 px-3.5 py-2">
+              <span class="rounded-md bg-gray-900 px-2 py-0.5 text-xs text-gray-300">{{ s.tipo_documento }}</span>
+            </td>
+            <td class="border-t border-gray-900 px-3.5 py-2 text-gray-400">{{ s.documento }}</td>
+            <td class="border-t border-gray-900 px-3.5 py-2 text-gray-200">
+              <span class="block max-w-[220px] truncate" title="{{ s.nombres }} {{ s.apellidos }}">{{ s.nombres }} {{
+                s.apellidos }}</span>
+            </td>
+            <td class="border-t border-gray-900 px-3.5 py-2 text-gray-400">
+              <span class="block max-w-[180px] truncate" title="{{ s.carrera or '' }}">{{ s.carrera or '' }}</span>
+            </td>
+            <td class="border-t border-gray-900 px-3.5 py-2">
+              {% if s.estado in ['RECIBIDO', 'REVISADO', 'EMITIDO'] %}
+              <span class="rounded-md bg-gray-800 px-2 py-0.5 text-xs text-gray-300">{{ s.estado }}</span>
+              {% elif s.estado in ['ANULADO', 'IGNORADO'] %}
+              <span class="rounded-md bg-gray-900 px-2 py-0.5 text-xs text-gray-500">{{ s.estado }}</span>
+              {% else %}
+              <span class="rounded-md bg-gray-900 px-2 py-0.5 text-xs text-gray-300">{{ s.estado }}</span>
+              {% endif %}
+            </td>
+            <td class="border-t border-gray-900 px-3.5 py-2">
+              <div class="flex items-center gap-1">
+                <a href="{{ url_for('solicitudes_detalle', sid=s.id) }}" title="Ver detalle"
+                  class="inline-flex rounded-md p-1.5 text-gray-400 hover:bg-gray-800">
+                  {% include 'icons/eye.svg' %}
+                </a>
+                {% if s.estado in ['RECIBIDO', 'PENDIENTE', 'OBSERVADO', 'REVISADO'] %}
+                <a href="{{ url_for('solicitudes_detalle', sid=s.id, emitir=1) }}" title="Ir a emitir"
+                  class="inline-flex rounded-md p-1.5 text-gray-400 hover:bg-gray-800">
+                  {% include 'icons/send.svg' %}
+                </a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="7" class="px-6 py-10 text-center text-gray-500">No hay solicitudes para mostrar.</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
     </div>
+  </section>
 
-    <div>
-      <label class="block text-sm text-gray-300 mb-1">Tipo</label>
-      <select name="tipo" class="w-full bg-gray-700 border border-gray-600 rounded-lg p-2">
-        <option value="">Todos</option>
-        <option value="CERT" {% if filtros.tipo=='CERT' %}selected{% endif %}>CERT</option>
-        <option value="CONST" {% if filtros.tipo=='CONST' %}selected{% endif %}>CONST</option>
-      </select>
-    </div>
-
-    <div>
-      <label class="block text-sm text-gray-300 mb-1">DNI</label>
-      <input name="dni" value="{{ filtros.dni or '' }}" class="w-full bg-gray-700 border border-gray-600 rounded-lg p-2"
-        placeholder="Ej 76348612">
-    </div>
-
-    <div>
-      <label class="block text-sm text-gray-300 mb-1">Desde</label>
-      <input type="date" name="desde" value="{{ filtros.desde or '' }}"
-        class="w-full bg-gray-700 border border-gray-600 rounded-lg p-2">
-    </div>
-
-    <div>
-      <label class="block text-sm text-gray-300 mb-1">Hasta</label>
-      <input type="date" name="hasta" value="{{ filtros.hasta or '' }}"
-        class="w-full bg-gray-700 border border-gray-600 rounded-lg p-2">
-    </div>
-
-    <div class="md:col-span-5 flex gap-3 pt-2">
-      <button type="submit" class="bg-blue-700 hover:bg-blue-800 transition-colors px-4 py-2 rounded-lg font-semibold">
-        Aplicar filtros
-      </button>
-      <a href="{{ url_for('solicitudes') }}"
-        class="bg-gray-700 hover:bg-gray-600 transition-colors px-4 py-2 rounded-lg font-semibold">
-        Limpiar
-      </a>
-    </div>
-  </form>
-</div>
-
-<div class="bg-gray-800 p-6 rounded-lg shadow-lg">
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-xl font-semibold">Bandeja</h2>
-    <div class="text-sm text-gray-400">
-      Total {{ total }}
-    </div>
-  </div>
-
-  <div class="overflow-x-auto">
-    <table class="min-w-full table-auto border border-gray-700">
-      <thead>
-        <tr class="bg-gray-700 text-left">
-          <th class="px-4 py-2 border border-gray-600">Ficha</th>
-          <th class="px-4 py-2 border border-gray-600">Tipo</th>
-          <th class="px-4 py-2 border border-gray-600">DNI</th>
-          <th class="px-4 py-2 border border-gray-600">Nombre</th>
-          <th class="px-4 py-2 border border-gray-600">Carrera</th>
-          <th class="px-4 py-2 border border-gray-600">Horas</th>
-          <th class="px-4 py-2 border border-gray-600">Estado</th>
-          <th class="px-4 py-2 border border-gray-600">Acciones</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {% if solicitudes and solicitudes|length > 0 %}
-        {% for s in solicitudes %}
-        <tr class="hover:bg-gray-700">
-          <td class="px-4 py-2 border border-gray-600">{{ s.marca_temporal }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ s.tipo_documento }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ s.documento }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ s.nombres }} {{ s.apellidos }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ s.carrera }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ s.horas_totales or '' }}</td>
-          <td class="px-4 py-2 border border-gray-600">
-            <span class="px-2 py-1 rounded text-xs bg-gray-600">{{ s.estado }}</span>
-          </td>
-
-          <td class="px-4 py-2 border border-gray-600">
-            <a href="/solicitudes/{{ s.id }}"
-              class="bg-green-700 hover:bg-green-800 px-3 py-1 rounded text-sm inline-block">
-              Ver detalle
-            </a>
-
-            {% if s.estado in ['RECIBIDO','PENDIENTE','OBSERVADO','REVISADO'] %}
-            <a href="/solicitudes/{{ s.id }}?emitir=1"
-              class="bg-blue-700 hover:bg-blue-800 px-3 py-1 rounded text-sm inline-block ml-2">
-              Ir a emitir
-            </a>
-            {% endif %}
-          </td>
-        </tr>
-        {% endfor %}
-        {% else %}
-        <tr>
-          <td colspan="8" class="px-4 py-4 border border-gray-600 text-center text-gray-400">
-            No hay solicitudes para mostrar
-          </td>
-        </tr>
-        {% endif %}
-      </tbody>
-    </table>
-  </div>
 </div>
 {% endblock %}

@@ -1,9 +1,9 @@
 # Rutas de reportes (listado de documentos emitidos).
 
-from flask import render_template, request, redirect, url_for, flash
+from flask import render_template, request
 
 from services.auth import login_required
-from services.db import db_mysql, db, ensure_reportes_schema
+from services.db import db_mysql
 
 
 def register_routes(app):
@@ -12,12 +12,22 @@ def register_routes(app):
     def reportes():
         tipo = (request.args.get("tipo") or "").strip().upper()
         estado = (request.args.get("estado") or "").strip().upper()
+        query = (request.args.get("query") or "").strip()
         desde = (request.args.get("desde") or "").strip()
         hasta = (request.args.get("hasta") or "").strip()
 
         where = ["estado IN ('EMITIDO', 'ANULADO')"]
         params = []
 
+        if query:
+            like = f"%{query.lower()}%"
+            where.append("""
+                (
+                    LOWER(nombre_completo) LIKE %s
+                    OR documento LIKE %s
+                )
+            """)
+            params.extend([like, like])
         if tipo:
             where.append("tipo_documento = %s")
             params.append(tipo)
@@ -34,14 +44,12 @@ def register_routes(app):
         sql = """
             SELECT
                 solicitud_id AS id,
-                codigo_documento AS codigo,
                 nombre_completo,
                 documento,
                 tipo_documento AS tipo,
                 estado,
                 fecha_emision,
-                emitido_por,
-                ruta_pdf
+                emitido_por
             FROM reportes
             WHERE """ + " AND ".join(where) + " ORDER BY fecha_emision DESC LIMIT 500"
 
@@ -50,12 +58,10 @@ def register_routes(app):
             cur.execute(sql, params)
             rows = cur.fetchall()
         conn.close()
-        total = len(rows)
         return render_template(
             "reportes.html",
             active="reportes",
             reportes=rows,
-            total=total,
-            filtros={"tipo": tipo, "estado": estado, "desde": desde, "hasta": hasta},
+            filtros={"tipo": tipo, "estado": estado, "query": query, "desde": desde, "hasta": hasta},
         )
 

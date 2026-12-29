@@ -70,7 +70,18 @@
   </aside>
 
   <main class="flex-1 min-w-0 h-screen bg-gray-950 p-8 overflow-y-auto">
-    {% set _ = get_flashed_messages() %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="max-w-6xl mx-auto mb-4 flex flex-col gap-2">
+      {% for category, message in messages %}
+      <div role="alert"
+        class="rounded-xl border px-3 py-2 text-xs {% if category == 'error' %}border-red-900 bg-red-950/40 text-red-300{% elif category == 'warning' %}border-yellow-900 bg-yellow-950/40 text-yellow-300{% else %}border-gray-800 bg-gray-900 text-gray-300{% endif %}">
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
 

@@ -1,88 +1,128 @@
 {% extends "base.html" %}
+{% block title %}Reportes{% endblock %}
+
 {% block content %}
+<div class="max-w-6xl mx-auto flex flex-col gap-6">
 
-<div class="mb-6">
-  <h1 class="text-2xl font-bold">Reportes</h1>
-  <p class="text-gray-400 text-sm">Consulta y descarga de documentos generados</p>
-</div>
+  <h1 class="text-2xl font-medium text-gray-100">Reportes</h1>
 
-<div class="bg-gray-800 rounded-xl p-5 shadow-lg mb-6">
-  <form method="GET" action="{{ url_for('reportes') }}" class="grid grid-cols-1 md:grid-cols-5 gap-3">
-    <select name="tipo" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
-      <option value="">Tipo (todos)</option>
-      <option value="CERT" {% if filtros and filtros.tipo=='CERT' %}selected{% endif %}>CERTIFICADO</option>
-      <option value="CONST" {% if filtros and filtros.tipo=='CONST' %}selected{% endif %}>CONSTANCIA</option>
-    </select>
+  <form method="GET" action="{{ url_for('reportes') }}" class="flex flex-wrap items-center gap-2">
+    <div class="relative w-64">
+      <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+        {% include 'icons/search.svg' %}
+      </span>
+      <input type="search" name="query" value="{{ filtros.query if filtros else '' }}"
+        placeholder="Buscar por nombre o DNI"
+        class="w-full rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-9 pr-3 text-xs text-gray-200 placeholder-gray-500 focus:outline-none focus:border-gray-600">
+    </div>
 
-    <select name="estado" class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
-      <option value="">Estado (todos)</option>
-      <option value="EMITIDO" {% if filtros and filtros.estado=='EMITIDO' %}selected{% endif %}>EMITIDO</option>
-      <option value="ANULADO" {% if filtros and filtros.estado=='ANULADO' %}selected{% endif %}>ANULADO</option>
-    </select>
-
-    <input type="date" name="desde" value="{{ filtros.desde if filtros else '' }}"
-      class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
-
-    <input type="date" name="hasta" value="{{ filtros.hasta if filtros else '' }}"
-      class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg">
-
-    <button class="bg-blue-700 hover:bg-blue-800 px-4 py-2 rounded-lg font-semibold">Filtrar</button>
-  </form>
-</div>
-
-<div class="bg-gray-800 rounded-xl p-5 shadow-lg">
-  <div class="flex items-center justify-between mb-4">
-    <h2 class="text-lg font-semibold">Resultados</h2>
-    <span class="text-sm text-gray-400">Total: {{ total or 0 }}</span>
-  </div>
-
-  <div class="overflow-x-auto">
-    <table class="min-w-full table-auto border border-gray-700">
-      <thead>
-        <tr class="bg-gray-700 text-left">
-          <th class="px-4 py-2 border border-gray-600">Código</th>
-          <th class="px-4 py-2 border border-gray-600">Nombre</th>
-          <th class="px-4 py-2 border border-gray-600">DNI</th>
-          <th class="px-4 py-2 border border-gray-600">Tipo</th>
-          <th class="px-4 py-2 border border-gray-600">Estado</th>
-          <th class="px-4 py-2 border border-gray-600">Fecha emisión</th>
-          <th class="px-4 py-2 border border-gray-600">Emitido por</th>
-          <th class="px-4 py-2 border border-gray-600">Acciones</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% if reportes and reportes|length > 0 %}
-        {% for r in reportes %}
-        <tr class="hover:bg-gray-700">
-          <td class="px-4 py-2 border border-gray-600">{{ r.codigo }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ r.nombre_completo }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ r.documento }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ r.tipo }}</td>
-          <td class="px-4 py-2 border border-gray-600">
-            {% if r.estado == 'EMITIDO' %}
-            <span class="px-2 py-1 rounded text-xs bg-green-700">EMITIDO</span>
-            {% else %}
-            <span class="px-2 py-1 rounded text-xs bg-red-700">ANULADO</span>
-            {% endif %}
-          </td>
-          <td class="px-4 py-2 border border-gray-600">{{ r.fecha_emision or '-' }}</td>
-          <td class="px-4 py-2 border border-gray-600">{{ r.emitido_por or '-' }}</td>
-          <td class="px-4 py-2 border border-gray-600 space-x-2">
-            <a href="{{ url_for('descargar_doc', doc_id=r.id) }}"
-              class="px-3 py-1 rounded text-sm bg-blue-700 hover:bg-blue-800">Descargar</a>
-          </td>
-        </tr>
+    <div class="relative w-56">
+      <select name="tipo"
+        class="w-full appearance-none rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-3 pr-8 text-xs text-gray-200 cursor-pointer focus:outline-none focus:border-gray-600">
+        <option value="">Tipo</option>
+        {% for value, label in [
+        ('CERT_PRAC_PRE', 'Prácticas Pre-Profesionales'),
+        ('CERT_PRAC_PROF', 'Prácticas Profesionales'),
+        ('CERT_TRAB', 'Certificado de Trabajo'),
+        ('CART_ACEPT', 'Carta de Aceptación'),
+        ('CART_RECOM', 'Carta de Recomendación'),
+        ('CERT_RECON', 'Certificado de Reconocimiento'),
+        ('CONST', 'Constancia'),
+        ('CERT', 'Certificado')
+        ] %}
+        <option value="{{ value }}" {% if filtros and filtros.tipo==value %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
-        {% else %}
-        <tr>
-          <td colspan="8" class="px-4 py-4 border border-gray-600 text-center text-gray-400">
-            No hay documentos en este rango.
-          </td>
-        </tr>
-        {% endif %}
-      </tbody>
-    </table>
-  </div>
-</div>
+      </select>
+      <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-500">
+        {% include 'icons/chevron-down.svg' %}
+      </span>
+    </div>
 
+    <div class="relative w-32">
+      <select name="estado"
+        class="w-full appearance-none rounded-xl border border-gray-800 bg-gray-900 py-1.5 pl-3 pr-8 text-xs text-gray-200 cursor-pointer focus:outline-none focus:border-gray-600">
+        <option value="">Estado</option>
+        <option value="EMITIDO" {% if filtros and filtros.estado=='EMITIDO' %}selected{% endif %}>Emitido</option>
+        <option value="ANULADO" {% if filtros and filtros.estado=='ANULADO' %}selected{% endif %}>Anulado</option>
+      </select>
+      <span class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2 text-gray-500">
+        {% include 'icons/chevron-down.svg' %}
+      </span>
+    </div>
+
+    <label
+      class="flex items-center gap-2 rounded-xl border border-gray-800 bg-gray-900 px-3 py-1.5 text-xs text-gray-400 focus-within:border-gray-600">
+      <span>Desde</span>
+      <input type="date" name="desde" value="{{ filtros.desde if filtros else '' }}"
+        class="bg-transparent text-xs text-gray-200 [color-scheme:dark] focus:outline-none">
+    </label>
+
+    <label
+      class="flex items-center gap-2 rounded-xl border border-gray-800 bg-gray-900 px-3 py-1.5 text-xs text-gray-400 focus-within:border-gray-600">
+      <span>Hasta</span>
+      <input type="date" name="hasta" value="{{ filtros.hasta if filtros else '' }}"
+        class="bg-transparent text-xs text-gray-200 [color-scheme:dark] focus:outline-none">
+    </label>
+
+    <button type="submit" class="rounded-xl border border-gray-800 px-3 py-1.5 text-xs text-gray-300 hover:bg-gray-900">
+      Filtrar
+    </button>
+  </form>
+
+  <section class="rounded-xl border border-gray-900 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-separate border-spacing-0 rounded-xl whitespace-nowrap">
+        <thead class="text-xs text-gray-400">
+          <tr>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Nombre</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">DNI</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Tipo</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Estado</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Fecha emisión</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Emitido por</th>
+            <th class="bg-gray-900 px-6 py-3 font-medium">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% if reportes and reportes|length > 0 %}
+          {% for r in reportes %}
+          <tr class="h-12 hover:bg-gray-900/50">
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-200">
+              <span class="block max-w-[240px] truncate" title="{{ r.nombre_completo }}">{{ r.nombre_completo }}</span>
+            </td>
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-400">{{ r.documento }}</td>
+            <td class="border-t border-gray-900 px-6 py-2">
+              <span class="rounded-md bg-gray-900 px-2 py-0.5 text-xs text-gray-300">{{ r.tipo }}</span>
+            </td>
+            <td class="border-t border-gray-900 px-6 py-2">
+              {% if r.estado == 'EMITIDO' %}
+              <span class="rounded-md bg-gray-800 px-2 py-0.5 text-xs text-gray-300">EMITIDO</span>
+              {% else %}
+              <span class="rounded-md bg-gray-900 px-2 py-0.5 text-xs text-gray-500">ANULADO</span>
+              {% endif %}
+            </td>
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-400">
+              {{ r.fecha_emision.strftime('%d/%m/%Y') if r.fecha_emision else '-' }}
+            </td>
+            <td class="border-t border-gray-900 px-6 py-2 text-gray-400">{{ r.emitido_por or '-' }}</td>
+            <td class="border-t border-gray-900 px-6 py-2">
+              <a href="{{ url_for('descargar_doc', doc_id=r.id) }}" title="Descargar"
+                class="inline-flex rounded-md p-1.5 text-gray-400 hover:bg-gray-800">
+                {% include 'icons/download.svg' %}
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+          {% else %}
+          <tr>
+            <td colspan="7" class="px-6 py-10 text-center text-gray-500">No hay documentos en este rango.</td>
+          </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
 {% endblock %}

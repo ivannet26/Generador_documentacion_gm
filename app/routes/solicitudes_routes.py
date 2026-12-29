@@ -24,7 +24,7 @@ def register_routes(app):
     def solicitudes():
         estado = (request.args.get("estado") or "").strip().upper()
         tipo = (request.args.get("tipo") or "").strip().upper()
-        dni = (request.args.get("dni") or "").strip()
+        query = (request.args.get("query") or "").strip()
         desde = (request.args.get("desde") or "").strip()
         hasta = (request.args.get("hasta") or "").strip()
         conn = db()
@@ -36,31 +36,27 @@ def register_routes(app):
         if tipo:
             where.append("tipo_documento = ?")
             params.append(tipo)
-        if dni:
-            where.append("documento LIKE ?")
-            params.append(f"%{dni}%")
+        if query:
+            like = f"%{query.lower()}%"
+            where.append("(LOWER(CONCAT_WS(' ', nombres, apellidos)) LIKE ? OR documento LIKE ?)")
+            params.extend([like, like])
         if desde:
-            where.append("(marca_dt >= ? OR (marca_dt IS NULL AND creado_en >= ?))")
-            params.append(desde + " 00:00:00")
+            where.append("STR_TO_DATE(marca_temporal, '%%d/%%m/%%Y %%H:%%i:%%s') >= ?")
             params.append(desde + " 00:00:00")
         if hasta:
-            where.append("(marca_dt <= ? OR (marca_dt IS NULL AND creado_en <= ?))")
-            params.append(hasta + " 23:59:59")
+            where.append("STR_TO_DATE(marca_temporal, '%%d/%%m/%%Y %%H:%%i:%%s') <= ?")
             params.append(hasta + " 23:59:59")
         sql = "SELECT * FROM solicitudes"
         if where:
             sql += " WHERE " + " AND ".join(where)
         sql += " ORDER BY id DESC LIMIT 500"
         rows = conn.execute(sql, params).fetchall()
-        total = conn.execute("SELECT COUNT(*) AS n FROM solicitudes").fetchone()["n"]
         conn.close()
         return render_template(
             "solicitudes.html",
             active="solicitudes",
             solicitudes=rows,
-            total=total,
-            estados=["RECIBIDO", "PENDIENTE", "OBSERVADO", "REVISADO", "EMITIDO", "ANULADO"],
-            filtros={"estado": estado, "tipo": tipo, "dni": dni, "desde": desde, "hasta": hasta}
+            filtros={"estado": estado, "tipo": tipo, "query": query, "desde": desde, "hasta": hasta}
         )
 
 
